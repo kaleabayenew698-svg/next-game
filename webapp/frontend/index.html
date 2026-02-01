@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Games — Confirm Stake</title>
+  <!-- Tailwind is built via PostCSS/Tailwind CLI or Vite PostCSS plugin in dev → use local entry -->
+  <link rel="stylesheet" href="/src/styles/tailwind.css" />
+  <style>
+    /* Blinking red countdown */
+    #auto-countdown {
+      background: #d93025 !important;
+      color: #fff !important;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      animation: auto-blink 1s steps(2, start) infinite;
+    }
+    @keyframes auto-blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <img id="logo" src="image/smart.png" alt="Smart Bingo" onerror="this.onerror=null;this.src='image/smart.svg'" />
+      <div id="auto-countdown" style="position:absolute;left:50%;transform:translateX(-50%);top:10px;background:rgba(11,116,222,0.9);color:#fff;padding:6px 8px;border-radius:8px;font-weight:700">5</div>
+      <div id="profile-btn" style="position:absolute;right:16px;top:10px;">
+        <div id="profile-avatar" style="width:40px;height:40px;border-radius:20px;background:#0b74de;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700"></div>
+        <div id="profile-menu" style="display:none;position:absolute;right:0;top:48px;background:#fff;color:#000;border:1px solid #ddd;padding:12px;border-radius:8px;min-width:200px;box-shadow:0 8px 20px rgba(0,0,0,0.12)">
+          <div id="profile-name" style="font-weight:700;margin-bottom:6px"></div>
+          <div id="profile-username" style="font-size:12px;color:#555;margin-bottom:8px"></div>
+          <div id="profile-wallet" style="font-size:13px;color:#111;word-break:break-all;margin-bottom:8px"></div>
+          <div id="profile-chatid" style="font-size:12px;color:#777;margin-bottom:8px"></div>
+          <button id="profile-close" style="padding:8px 10px;border-radius:6px;border:1px solid #ddd;background:#f6f6f6;cursor:pointer">Close</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="menu">
+      <div class="menu-item">
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+          <div><span>Selected:</span> <span id="menu-total-selected" title="Total selected">0</span></div>
+          <div>Game: <span id="menu-game-num">—</span></div>
+        </div>
+      </div>
+      <div class="menu-item">
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+          <div style="font-size:12px;color:#666">Derash: <span id="menu-derash-val">0</span></div>
+          <div>Bet: <span id="menu-stack-val">—</span></div>
+        </div>
+      </div>
+      <div class="menu-item">Active Game: <span id="menu-active-val">1</span></div>
+      <div class="menu-item">
+        <div id="menu-total-wrap" style="font-weight:700;margin-bottom:6px;line-height:1.1">
+          <!-- totals wrapper (other totals can go here) -->
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">
+          <span id="menu-timer" title="Session timer" style="margin-left:0">—</span>
+          <div>Wallet: <span id="menu-wallet-val">—</span></div>
+        </div>
+      </div>
+    </nav>
+
+    <section class="grid-wrap">
+      <div id="buttons" class="grid"></div>
+    </section>
+
+    <!-- Modal for number confirmation -->
+    <div id="modal" class="modal hidden" aria-hidden="true">
+      <div class="modal-content">
+        <h3>Confirm Number</h3>
+        <div id="modalHeader" style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+          <div id="modalSelectedWrap">Selected: <span id="modalSelectedNumber">—</span></div>
+          <div id="modalConfirmWrap">Confirm: <span id="modalConfirmNumber">—</span></div>
+          <div id="modalBoardWrap">Board #: <span id="modalBoardNumber">—</span></div>
+        </div>
+        <div id="modal-number" class="modal-number">—</div>
+        <div class="modal-actions">
+          <button id="modal-accept" class="accept">Accept</button>
+          <button id="modal-cancel" class="cancel" style="display:none;background:#fff;color:#000;border:1px solid #ddd;padding:8px 10px;border-radius:6px;cursor:pointer;margin-left:8px">Cancel Bet</button>
+          <button id="modal-close" class="close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="refresh">Refresh</button>
+    </div>
+    <!-- Random number display (clickable to draw next number) and history -->
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:12px;align-items:center">
+      <div id="random-display" class="circle circle-large" title="Click to draw next number" style="cursor: pointer;">-</div>
+      <div id="random-history" class="circle circle-small" title="Last number">-</div>
+    </div>
+    
+    <div id="night-icon" title="Night team">
+      <img src="image/night.svg" alt="Night" />
+    </div>
+  </main>
+  <!-- Global loading overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="loading-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loading-text">Loading…</div>
+    </div>
+  </div>
+  <!-- Toast container -->
+  <div id="toast" class="toast" style="display:none;" role="alert" aria-live="assertive"></div>
+  <script>
+    // Default API base for backend requests. Adjust if your backend runs elsewhere.
+    window.__displayData = window.__displayData || {};
+    if (!window.__displayData.apiBase) window.__displayData.apiBase = 'http://localhost:3000/api';
+  </script>
+  <script src="src/data/board-data.js"></script>
+  <script>
+    (function(){
+      try {
+        const qs = new URLSearchParams(window.location.search);
+        const hasAmount = qs.has('amount') && qs.get('amount') !== '';
+        const hasChat = qs.has('chatId') && qs.get('chatId') !== '';
+        // require at least `amount` and `chatId` to run the app; otherwise show an example link
+        if (hasAmount && hasChat) {
+          const s1 = document.createElement('script'); s1.src = 'src/data/board-data.js'; s1.async = false; document.body.appendChild(s1);
+          const s2 = document.createElement('script'); s2.src = 'app.js'; s2.async = false; document.body.appendChild(s2);
+          return;
+        }
+      } catch (e) { /* ignore and show fallback */ }
+
+      // show a minimal overlay with example URL to open the app with required params
+      const example = `${window.location.origin}${window.location.pathname}?amount=10&chatId=8201351212&username=&first_name=Smart&last_name=Games&wallet=9780`;
+      const overlay = document.createElement('div');
+      overlay.style.position = 'fixed'; overlay.style.left = 0; overlay.style.top = 0; overlay.style.right = 0; overlay.style.bottom = 0;
+      overlay.style.display = 'flex'; overlay.style.alignItems = 'center'; overlay.style.justifyContent = 'center';
+      overlay.style.background = 'rgba(0,0,0,0.6)'; overlay.style.zIndex = 9999; overlay.style.color = '#fff';
+      overlay.innerHTML = `<div style="max-width:560px;background:#0b74de;padding:18px;border-radius:8px;color:#fff;font-family:system-ui,Segoe UI,Roboto,Arial;line-height:1.4;text-align:center">
+        <h2 style="margin:0 0 6px">Open via Telegram</h2>
+        <div style="font-size:16px">Open with Telegram bot or push by Telegram</div>
+      </div>`;
+      document.body.appendChild(overlay);
+    })();
+  </script>
+  <script>
+    (function(){
+      const largeEl = document.getElementById('random-display');
+      const histEl = document.getElementById('random-history');
+      const headerTimerEl = document.getElementById('auto-countdown');
+      if (!largeEl || !histEl || !headerTimerEl) return;
+
+      // Only auto-open the display and start auto-draw if explicitly enabled.
+      // Enable via query param `?autoDisplay=1` or by setting `window.__displayData.autoShow = true`.
+      const qs = new URLSearchParams(window.location.search);
+      const autoParam = qs.get('autoDisplay');
+      const autoEnabled = (autoParam === '1') || (window.__displayData && window.__displayData.autoShow === true);
+      if (!autoEnabled) return;
+
+      function ensureOverlay() {
+        return new Promise((resolve) => {
+          const existing = document.getElementById('display-overlay');
+          if (existing) return resolve(existing);
+          if (window.__display && typeof window.__display.show === 'function') {
+            try { window.__display.show(); } catch (e) {}
+            const check = () => { const o = document.getElementById('display-overlay'); if (o) resolve(o); else setTimeout(check, 50); };
+            return check();
+          }
+          const s = document.createElement('script'); s.src = 'src/components/display.js';
+          s.onload = function() {
+            try { if (window.__display && typeof window.__display.show === 'function') window.__display.show(); } catch (e) {}
+            const check2 = () => { const o = document.getElementById('display-overlay'); if (o) resolve(o); else setTimeout(check2, 50); };
+            check2();
+          };
+          document.body.appendChild(s);
+        });
+      }
+
+      function attachMirrors(overlay) {
+        try {
+          const circLarge = overlay.querySelector('.circle.circle-large');
+          const circSmall = overlay.querySelector('.circle.circle-small');
+          if (circLarge) largeEl.textContent = circLarge.textContent || '-';
+          if (circSmall) histEl.textContent = circSmall.textContent || '-';
+          if (circLarge) {
+            try {
+              const mo = new MutationObserver(() => { largeEl.textContent = circLarge.textContent || '-'; });
+              mo.observe(circLarge, { childList: true, characterData: true, subtree: true });
+            } catch (e) {}
+          }
+          if (circSmall) {
+            try {
+              const mo2 = new MutationObserver(() => { histEl.textContent = circSmall.textContent || '-'; });
+              mo2.observe(circSmall, { childList: true, characterData: true, subtree: true });
+            } catch (e) {}
+          }
+        } catch (e) {}
+      }
+
+        (async function startAutoDraw() {
+          const overlay = await ensureOverlay();
+          attachMirrors(overlay);
+          const STORAGE_NEXT = 'display_next_draw_v1';
+          function scheduleNextDraw(msFromNow) {
+            const ts = Date.now() + msFromNow;
+            try { localStorage.setItem(STORAGE_NEXT, String(ts)); } catch (e) {}
+            return ts;
+          }
+
+          let nextDraw = null;
+          try {
+            const stored = Number(localStorage.getItem(STORAGE_NEXT));
+            if (Number.isFinite(stored) && stored > Date.now()) nextDraw = stored;
+          } catch (e) { nextDraw = null; }
+          if (!nextDraw) nextDraw = scheduleNextDraw(5000);
+
+          const tick = async () => {
+            const now = Date.now();
+            let remainingMs = Math.max(0, nextDraw - now);
+            let remaining = Math.ceil(remainingMs / 1000);
+            headerTimerEl.textContent = String(Math.max(0, remaining));
+            if (remainingMs <= 0) {
+              try {
+                if (overlay && typeof overlay.draw === 'function') {
+                  const r = overlay.draw();
+                  if (r == null) {
+                    const circ = overlay.querySelector('.circle.circle-large'); if (circ) circ.click();
+                  }
+                } else {
+                  const circ = overlay.querySelector('.circle.circle-large'); if (circ) circ.click();
+                }
+              } catch (e) { try { const circ = overlay.querySelector('.circle.circle-large'); if (circ) circ.click(); } catch (e2){} }
+              nextDraw = scheduleNextDraw(5000);
+              headerTimerEl.textContent = '5';
+            }
+          };
+          tick();
+          setInterval(tick, 250);
+          // Keep this window's header countdown in sync when other windows schedule next draw
+          try {
+            window.addEventListener('storage', (ev) => {
+              try {
+                if (!ev.key) return;
+                if (ev.key !== 'display_next_draw_v1') return;
+                const stored = Number(ev.newValue);
+                if (!Number.isFinite(stored)) return;
+                nextDraw = stored;
+                try { headerTimerEl.textContent = String(Math.max(0, Math.ceil((nextDraw - Date.now())/1000))); } catch (e) {}
+              } catch (e) {}
+            });
+          } catch (e) {}
+        })();
+    })();
+  </script>
+</body>
+</html>

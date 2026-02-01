@@ -1,0 +1,150 @@
+/* Migrated copy of top-level style.css into src/styles */
+/* Keep in sync; used by index.html after migration. */
+body { font-family: Arial, sans-serif; padding: 24px; background:#f3f6f9 }
+main{ max-width:980px;margin:0 auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(12,24,40,0.06);position:relative }
+.top{ text-align:center;margin-bottom:8px }
+#logo{ width:140px;height:auto }
+.menu{ display:flex; justify-content:space-between; background:#fafafa; border-radius:8px; padding:10px 12px; margin:12px 0; gap:8px; align-items:center;
+	/* keep menu on a single horizontal line and allow horizontal scroll on very small screens */
+	flex-wrap:nowrap; overflow:auto; white-space:nowrap; -webkit-overflow-scrolling:touch;
+}
+.menu-item{ padding:8px 10px; color:#333; font-weight:600; display:flex; align-items:center; gap:6px;
+	/* keep each item sized to its content and prevent wrapping; scale font responsively */
+	flex: 0 0 auto; font-size: clamp(12px, 1.6vw, 15px); min-width: max-content;
+}
+
+/* Emphasize Derash value in the menu: larger and green */
+#menu-derash-val { color: #28a745; font-weight:800; font-size: clamp(16px, 2.4vw, 20px); margin-left:6px }
+.grid-wrap{ margin:14px 0 }
+.grid{ display:grid;grid-template-columns:repeat(10,1fr);gap:8px }
+.grid button{ padding:12px 8px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;min-height:54px;font-size:14px }
+
+/* Accepted (bet confirmed) button style */
+.grid button.accepted{ background:#28a745; color:#fff; border-color:#1e7ef4; }
+.grid button:disabled{ opacity:0.8; cursor:not-allowed }
+.controls{ display:flex;justify-content:space-between;align-items:center;margin-top:12px }
+#refresh{ padding:8px 14px }
+#selected{ font-weight:600 }
+.confirm-area{ margin-top:18px;padding-top:12px;border-top:1px solid #eee }
+button#confirm{ padding:10px 16px;font-size:16px;border-radius:8px;background:#0b74de;color:#fff;border:none }
+pre{ background:#0b0f19;color:#bde; padding:12px; border-radius:6px; overflow:auto }
+
+/* Night icon bottom-right */
+#night-icon{ position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:28px;background:#0b74de;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(11,116,222,0.24) }
+#night-icon img{ width:28px;height:28px;filter:brightness(0) invert(1) }
+
+/* Fixed bottom-center refresh button for easy access on mobile */
+#refresh{ position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:10002; padding:12px 18px; border-radius:28px; background:#0b74de; color:#fff; border:none; box-shadow:0 8px 22px rgba(11,116,222,0.24); cursor:pointer }
+#refresh:active{ transform:translateX(-50%) scale(0.98) }
+#refresh[disabled]{ opacity:0.6; cursor:not-allowed }
+
+/* Profile menu */
+#profile-avatar { box-shadow: 0 4px 12px rgba(11,116,222,0.28); }
+#profile-menu { z-index: 120; }
+#profile-menu div { margin-bottom: 6px; }
+
+@media (max-width:900px){
+	.grid{ grid-template-columns:repeat(10,1fr) }
+	main{ padding:14px }
+	#logo{ width:130px }
+}
+
+@media (max-width:720px){
+	.grid{ grid-template-columns:repeat(10,1fr); gap:6px }
+	main{ padding:12px }
+	#logo{ width:120px }
+	/* slightly reduce menu padding/font on small screens */
+	.menu-item{ font-size: clamp(11px, 2.6vw, 14px); padding:6px 8px }
+	.menu{ padding:8px }
+	.controls{ flex-direction:column;align-items:stretch;gap:8px }
+	.controls #refresh{ width:100% }
+}
+
+@media (max-width:420px){
+	.grid{ grid-template-columns:repeat(10,1fr); gap:6px }
+	.grid button{ min-height:64px; font-size:16px; padding:14px 10px }
+	#logo{ width:100px }
+	main{ padding:10px }
+	.menu{ gap:6px }
+	.menu-item{ font-size: clamp(10px, 3.2vw, 13px); padding:6px 8px }
+	.modal-content{ width: min(92%,420px); padding:14px }
+	.modal-number{ font-size:32px }
+	.modal-actions .accept, .modal-actions .close{ padding:12px 16px }
+}
+
+@media (max-width:360px){
+	.grid{ grid-template-columns:repeat(10,1fr) }
+	.grid button{ min-height:68px; font-size:16px }
+	#logo{ width:88px }
+}
+
+/* Modal styles */
+.modal.hidden{ display:none }
+.modal{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.45); z-index:60 }
+.modal-content{ background:#fff; padding:18px; border-radius:10px; min-width:260px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.2); max-width:92vw }
+.modal-number{ font-size:40px; font-weight:700; margin:12px 0; color:#0b74de }
+.board{ display:inline-block }
+.board-row{ display:flex }
+.cell{ min-width:44px; min-height:46px; padding:8px; display:flex;align-items:center;justify-content:center;border:1px solid #e6eef9;margin:2px;background:#fbfdff;border-radius:6px; box-sizing:border-box }
+.header-cell{ background:transparent;font-weight:800;color:#e74c3c;border:none;font-size:20px;line-height:1 }
+.cell.highlight{ background:#0b74de;color:#fff;border-color:#0b74de }
+.cell:first-child{ margin-left:0 }
+.cell:last-child{ margin-right:0 }
+.board-row.header .cell{ height:44px;font-size:20px }
+
+/* Per-letter B I N G O background colors */
+.board-row.header .cell:nth-child(1) { background: #28a745; color: #ffffff; border-radius:6px; }
+.board-row.header .cell:nth-child(2) { background: #e74c3c; color: #ffffff; border-radius:6px; }
+.board-row.header .cell:nth-child(3) { background: #f39c12; color: #ffffff; border-radius:6px; }
+.board-row.header .cell:nth-child(4) { background: #3498db; color: #ffffff; border-radius:6px; }
+.board-row.header .cell:nth-child(5) { background: #8e44ad; color: #ffffff; border-radius:6px; }
+.board-row:not(.header) .cell{ font-size:18px }
+.modal-actions{ display:flex; gap:12px; justify-content:center }
+.modal-actions .accept{ background:#0b74de;color:#fff;border:none;padding:8px 14px;border-radius:8px }
+.modal-actions .close{ background:#f3f4f6;border:1px solid #ddd;padding:8px 14px;border-radius:8px }
+
+/* Loading overlay */
+.loading-overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:9999; }
+.loading-box{ background:rgba(255,255,255,0.95); padding:18px 22px; border-radius:12px; display:flex; gap:12px; align-items:center; box-shadow:0 10px 30px rgba(0,0,0,0.2) }
+.spinner{ width:36px;height:36px;border-radius:50%;border:4px solid #e6eef9;border-top-color:#0b74de; animation:spin 1s linear infinite }
+@keyframes spin{ to{ transform:rotate(360deg) } }
+.loading-text{ font-weight:700; color:#0b0f19 }
+
+/* Toast styles */
+.toast{ position:fixed; top:18px; left:50%; transform:translateX(-50%); background:#111;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,0.35);z-index:10000;min-width:220px;text-align:center;font-weight:700 }
+.toast.success{ background:#28a745 }
+.toast.error{ background:#d9534f }
+
+/* Dark theme overrides */
+body.dark { background: #06070a; color: #e6eef9; }
+body.dark main { background: #08101a; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+body.dark .menu { background: #06121b; color: #dbe9ff; border: 1px solid rgba(255,255,255,0.04); }
+body.dark .menu-item { color: #dbe9ff }
+body.dark .grid button { background: #0f1b26; color: #e6eef9; border-color: rgba(255,255,255,0.06); }
+body.dark .grid button.accepted { background: #2fb86d; color: #042017 }
+body.dark .grid button:disabled{ opacity:0.9 }
+body.dark .controls { color: #dbe9ff }
+body.dark .confirm-area { border-top-color: rgba(255,255,255,0.04) }
+body.dark button#confirm { background: #1370d6 }
+body.dark .modal { background: rgba(0,0,0,0.7) }
+body.dark .modal-content { background: #07121b; color: #e6eef9 }
+body.dark .cell { background: #071827; border-color: rgba(255,255,255,0.04); color: #e6eef9 }
+body.dark .header-cell { color: #9fd0ff }
+body.dark .header-cell { color: #ffb3b3 }
+body.dark .board-row.header .cell:nth-child(1) { background: #1f6f3b }
+body.dark .board-row.header .cell:nth-child(2) { background: #b83a2e }
+body.dark .board-row.header .cell:nth-child(3) { background: #c67a0a }
+body.dark .board-row.header .cell:nth-child(4) { background: #2d7bb0 }
+body.dark .board-row.header .cell:nth-child(5) { background: #6f2f7f }
+body.dark .cell.highlight { background: #1b6ed6; color: #fff }
+body.dark .loading-box { background: rgba(8,12,16,0.95); color: #e6eef9 }
+body.dark .toast { background: #111; color: #fff }
+body.dark .toast.success { background: #2fb86d }
+body.dark #night-icon { box-shadow: 0 6px 16px rgba(0,0,0,0.6); }
+
+/* Dark-mode override for derash value */
+body.dark #menu-derash-val { color: #2fb86d }
+
+/* Night icon visual for dark mode */
+#night-icon { transition: transform 160ms ease, background 200ms ease; }
+#night-icon.dark-active { transform: rotate(22deg); background: #f1c40f }

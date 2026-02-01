@@ -1,0 +1,8 @@
+Files deleted:
+- display.js
+- board-data.js
+- board.js
+- board.json
+- style.css
+
+(Recorded for history)

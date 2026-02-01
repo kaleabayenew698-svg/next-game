@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Project custom styles (migrated) */
+/* NOTE: These are the original styles; they will be processed by Tailwind CLI. */
+
+body { font-family: Arial, sans-serif; padding: 24px; background:#f3f6f9 }
+main{ max-width:980px;margin:0 auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(12,24,40,0.06);position:relative }
+.top{ text-align:center;margin-bottom:8px }
+#logo{ width:140px;height:auto }
+.menu{ display:flex; justify-content:space-between; background:#fafafa; border-radius:8px; padding:10px 12px; margin:12px 0; gap:8px; align-items:center;
+	/* keep menu on a single horizontal line and allow horizontal scroll on very small screens */
+	flex-wrap:nowrap; overflow:auto; white-space:nowrap; -webkit-overflow-scrolling:touch;
+}
+.menu-item{ padding:8px 10px; color:#333; font-weight:600; display:flex; align-items:center; gap:6px;
+	/* keep each item sized to its content and prevent wrapping; scale font responsively */
+	flex: 0 0 auto; font-size: clamp(12px, 1.6vw, 15px); min-width: max-content;
+}
+
+/* NOTE: rest of original CSS copied verbatim for now; see src/styles/style.css for full source */
+
